@@ -1,0 +1,70 @@
+﻿<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>圣巢指针 · 悬停试用</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f9f7f2;color:#242731;font:15px/1.6 "Microsoft YaHei UI",sans-serif;--t:#dfe8f3;--a:#3b5377;min-height:100vh}
+main{width:min(980px,94%);margin:auto;padding:4vh 0}h1{font-size:30px;letter-spacing:.03em;margin:0}header,nav,button,.row{display:flex;align-items:center;gap:12px}
+header{margin:0 0 24px;flex-wrap:wrap}header img{width:50px}small{color:#6f6d70;font-size:14px}button,input{color:inherit;font:inherit;border:1px solid #dedcd5;background:white;border-radius:14px}
+button{cursor:pointer;justify-content:center;flex:1;padding:8px 0;font-weight:700;font-size:17px}button img{width:60px;height:60px}button[aria-pressed=true],button:hover{background:var(--t);color:var(--a);border-color:var(--a)}#sys{margin-left:auto;flex:none;padding:9px 15px;font-size:14px}
+.row{margin:24px 0 15px;justify-content:space-between;flex-wrap:wrap}.row b{font-size:18px}output{color:var(--a);font-weight:700}
+.deck{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.cell{border:1px solid #e4e1db;border-radius:14px;background:white;display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:116px;gap:4px;user-select:none;position:relative}
+.cell:hover,.cell:focus-within{border-color:var(--a);background:var(--t)}.cell img{width:62px;pointer-events:none}.wide{grid-column:span 2;min-height:134px}
+input{padding:10px 14px;width:88%;border-radius:9px;outline-color:var(--a);cursor:inherit}a{color:var(--a);text-underline-offset:4px}
+#drag{touch-action:none;overflow:hidden}[data-edge]{position:absolute;background:var(--a);opacity:.55;border-radius:6px;touch-action:none}[data-edge="9"]{right:4px;width:7px;height:45px}[data-edge="12"]{bottom:4px;height:7px;width:45px}#drag img{position:absolute;width:63px;left:9%;top:25%}footer{color:#77736e;text-align:center;margin-top:24px;font-size:13px}
+@media(min-width:691px){.cell:nth-last-child(-n+2){grid-column:span 2}}@media(max-width:690px){.deck,nav{display:grid;grid-template-columns:1fr 1fr}button img{width:42px;height:42px}header small{display:none}#sys{font-size:12px}h1{font-size:24px}.row{display:block}output{display:block}#drag img{left:2%;width:45px}}
+</style>
+<main><header><img alt=""><h1>圣巢指针</h1><small>空洞骑士 × 丝之歌</small><button id="sys" aria-pressed="false">跟随系统指针</button></header><nav></nav>
+<div class="row"><b>移入下方区域，试试不同姿势</b><output aria-live="polite"></output></div>
+<div class="deck">
+<label class="cell wide" data-role="5"><b>文本输入</b><input id="type" placeholder="在这里输入一段文字" autocomplete="off"></label>
+<a class="cell" data-role="11" href="#type"><img alt="">链接选择</a>
+<div class="cell" data-role="7"><img alt="">不可用</div>
+<div class="cell wide" id="drag" data-role="8"><img alt=""><b>按住鼠标拖动角色</b><span data-edge="9"></span><span data-edge="12"></span></div>
+</div>
+<footer></footer></main>
+<script>
+const assets=[/*PACK*/],names=['小骑士','大黄蜂','蕾丝','谢尔玛'],colors=[['#dfe8f3','#3b5377'],['#f8dedb','#a9313c'],['#f6e9c7','#79551c'],['#f1e1d2','#814724']];
+const roles='常规选择 帮助选择 后台运行 忙碌等待 精确选择 文本输入 手写笔 不可用 移动 水平缩放 斜向缩放↗ 链接选择 垂直缩放 斜向缩放↘ 备用选择 位置选择'.split(' '),native='default help progress wait crosshair text default not-allowed move ew-resize nesw-resize pointer ns-resize nwse-resize default default'.split(' ');
+const find=s=>document.querySelector(s),deck=find('.deck'),sys=find('#sys'),drag=find('#drag'),info=find('output');
+let hero=0,system=false;
+find('header img').src=assets[0][0][0];
+for(let i of [0,4,1,2,3,9,12,10,13,6,14,15])deck.insertAdjacentHTML('beforeend','<div class="cell" data-role="'+i+'"><img alt="">'+roles[i]+'</div>');
+const cells=[...deck.children];
+const buttons=names.map((n,k)=>{
+ let b=document.createElement('button');b.innerHTML='<img alt="" src="'+assets[k][11][0]+'">'+n;
+ b.onclick=()=>{hero=k;system=false;render()};find('nav').append(b);return b;
+});
+function explain(i){info.textContent=system?'系统指针 · '+roles[i]:names[hero]+' · '+roles[i]+' · '+assets[hero][i][3]}
+function render(){
+ const set=assets[hero];
+ for(const edge of document.querySelectorAll('[data-edge]')){
+  const i=+edge.dataset.edge,[url,x,y]=set[i];
+  edge.style.cursor=system?native[i]:'url("'+url+'") '+x+' '+y+', '+native[i];
+  edge.onpointerenter=()=>explain(i);edge.onpointerleave=()=>explain(8);
+  edge.onpointerdown=e=>{e.stopPropagation();edge.setPointerCapture(e.pointerId)};
+  edge.onpointermove=e=>{if(!edge.hasPointerCapture(e.pointerId))return;const r=drag.getBoundingClientRect();
+   if(i===9)drag.style.width=Math.min(deck.clientWidth/2-6,Math.max(210,e.clientX-r.left+7))+'px';
+   else drag.style.height=Math.max(134,Math.min(270,e.clientY-r.top+7))+'px';
+  };
+ }
+ document.body.style.setProperty('--t',colors[hero][0]);document.body.style.setProperty('--a',colors[hero][1]);
+ buttons.forEach((b,k)=>b.setAttribute('aria-pressed',!system&&hero===k));sys.setAttribute('aria-pressed',system);
+ sys.textContent=system?'返回角色预览':'跟随系统指针';
+ cells.forEach(c=>{
+   let i=+c.dataset.role,[url,x,y]=set[i];
+   if(c.querySelector('img'))c.querySelector('img').src=url;
+   c.style.cursor=system?native[i]:'url("'+url+'") '+x+' '+y+', '+native[i];
+   c.onpointerenter=()=>explain(i);c.onpointerleave=()=>explain(0);
+ });
+ document.body.style.cursor=system?'default':'url("'+set[0][0]+'") '+set[0][1]+' '+set[0][2]+', default';
+ find('footer').textContent=system?'正在使用浏览器提供的系统指针。手写笔、备用和位置选择在网页中显示为普通指针。':'当前仅在此页预览。要在桌面使用，请打开「圣巢指针.exe」，选择角色后点击「应用到桌面」。';
+ explain(0);
+}
+sys.onclick=()=>{system=!system;render()};
+function move(e){
+ let b=drag.getBoundingClientRect(),m=drag.querySelector('img'),r=m.width/2;
+ m.style.left=Math.max(0,Math.min(b.width-2*r,e.clientX-b.left-r))+'px';
+ m.style.top=Math.max(0,Math.min(b.height-2*r,e.clientY-b.top-r))+'px';
+}
+drag.onpointerdown=e=>{drag.setPointerCapture(e.pointerId);move(e)};
+drag.onpointermove=e=>{if(drag.hasPointerCapture(e.pointerId))move(e)};
+render();
+</script></html>

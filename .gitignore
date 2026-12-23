@@ -1,0 +1,12 @@
+/build/*
+!/build/pack.zip
+!/build/small.zip
+!/build/medium.zip
+!/build/main.ico
+/release/*
+!/release/使用说明.txt
+/qa/
+/*.msi
+/*.zip
+*.reg
+*.log
