@@ -20,9 +20,4 @@
 .\build.ps1
 ```
 
-## 贡献者
-
-- [LeonisK](https://github.com/LeonisK) 发起并维护项目。
-- <a href="https://github.com/apps/chatgpt-codex-connector"><img src="https://avatars.githubusercontent.com/in/1144995?v=4" width="24" height="24" alt="Codex"> OpenAI Codex</a> 协助实现桌面程序、制作安装包和验证 Windows 指针效果。
-
-这是非官方同人项目。角色及相关知识产权归各自权利人。
+非官方同人项目。角色及相关知识产权归各自权利人。
