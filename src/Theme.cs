@@ -24,6 +24,29 @@ sealed class NativeCursor : SafeHandleZeroOrMinusOneIsInvalid {
     static extern IntPtr LoadImage(IntPtr h,string path,int type,int cx,int cy,uint flags);
     [DllImport("user32.dll")] static extern bool DestroyCursor(IntPtr h);
     [DllImport("user32.dll")] static extern bool GetIconInfo(IntPtr h,out IconInfo ii);
+    [DllImport("user32.dll",CharSet=CharSet.Unicode)]
+    static extern IntPtr LoadCursor(IntPtr instance,IntPtr id);
+    [DllImport("gdi32.dll",EntryPoint="GetObjectW")]
+    static extern int GetBitmapInfo(IntPtr bitmap,int bytes,out BitmapInfo info);
+    [StructLayout(LayoutKind.Sequential)]
+    struct BitmapInfo {
+        public int type,width,height,stride;
+        public ushort planes,bitsPerPixel;
+        public IntPtr bits;
+    }
+    public static int ArrowWidth(){
+        // LoadCursor returns a shared handle. GetIconInfo creates private bitmap copies.
+        IntPtr arrow=LoadCursor(IntPtr.Zero,(IntPtr)systemRoles[0]);
+        IconInfo icon;
+        if(arrow==IntPtr.Zero||!GetIconInfo(arrow,out icon))return 0;
+        try{
+            BitmapInfo bitmap;
+            return GetBitmapInfo(icon.color,Marshal.SizeOf(typeof(BitmapInfo)),out bitmap)>0?bitmap.width:0;
+        }finally{
+            if(icon.color!=IntPtr.Zero)DeleteObject(icon.color);
+            if(icon.mask!=IntPtr.Zero)DeleteObject(icon.mask);
+        }
+    }
     [DllImport("gdi32.dll")] static extern bool DeleteObject(IntPtr obj);
     [DllImport("user32.dll")] static extern bool DrawIconEx(IntPtr hdc,int x,int y,IntPtr h,int w,int height,int frame,IntPtr brush,int flags);
     [StructLayout(LayoutKind.Sequential)] struct IconInfo {public int icon,x,y;public IntPtr mask,color;}
@@ -261,6 +284,26 @@ class Settings {
             return key!=null&&object.Equals(key.GetValue("CursorBaseSize",32),z);
         }
     }
+    // A scheme reload can shrink the live cursor without changing CursorBaseSize.
+    // Reinstall only this program's active scheme, without writing settings or backups.
+    public bool RepairSize(int hero,int size,int width){
+        if(hero<0||width<=0||width>=DevicePixels(size))return false;
+        bool repaired=false;
+        Locked(()=>{
+            int activeSize;
+            if(Current(out activeSize)!=hero||activeSize!=size||!SizeMatches(size)||!CanRestore)return;
+            if((string)LoadBackup().Attribute("appliedSize")!=size.ToString())return;
+            if(!test){
+                int pixels=DevicePixels(size);
+                if(NativeCursor.ArrowWidth()!=width)return;
+                for(int i=0;i<SetInfo.Role.Length;i++){
+                    using(var cursor=new NativeCursor(Target(hero,i,size),pixels))cursor.Install(i);
+                }
+            }
+            repaired=true;
+        });
+        return repaired;
+    }
     static string Title(int k){return "圣巢 · "+SetInfo.Name[k];}
     XElement Scheme(int k,int size,XElement before){
         var x=new XElement("cursors");
@@ -401,6 +444,17 @@ class Settings {
             foreach(int z in scales)for(int k=0;k<SetInfo.Id.Length;k++){
                 Change(t,k,z);
                 int n;if(Current(out n)!=k||n!=z||!SizeMatches(z))throw new Exception("Test failed");
+                if(z==64){
+                    var saved=LoadBackup();
+                    if(!RepairSize(k,z,32)||RepairSize(k,z,256)||RepairSize(k,z,0)||
+                       RepairSize((k+1)%SetInfo.Id.Length,z,32)||!XNode.DeepEquals(saved,LoadBackup()))
+                        throw new Exception("Size recovery failed");
+                    using(var changed=Registry.CurrentUser.OpenSubKey(reg,true)){
+                        changed.SetValue("CursorBaseSize",32);
+                        if(RepairSize(k,z,32))throw new Exception("External size override");
+                        changed.SetValue("CursorBaseSize",z);
+                    }
+                }
                 using(var key=Registry.CurrentUser.OpenSubKey(reg))
                   for(int i=0;i<16;i++)if((string)key.GetValue(SetInfo.Role[i])!=Target(k,i,z))throw new Exception(SetInfo.Role[i]);
             }

@@ -17,8 +17,8 @@ using Brush=System.Windows.Media.Brush;
 [assembly:System.Reflection.AssemblyTitle("圣巢指针")]
 [assembly:System.Reflection.AssemblyDescription("空洞骑士 × 丝之歌 · 桌面鼠标指针")]
 [assembly:System.Reflection.AssemblyProduct("圣巢指针")]
-[assembly:System.Reflection.AssemblyVersion("1.2.0.0")]
-[assembly:System.Reflection.AssemblyFileVersion("1.2.0.0")]
+[assembly:System.Reflection.AssemblyVersion("1.2.1.0")]
+[assembly:System.Reflection.AssemblyFileVersion("1.2.1.0")]
 
 class Studio:Window {
     readonly Theme theme;
@@ -76,7 +76,7 @@ class Studio:Window {
         return b;
     }
     public Studio(Theme data){
-        theme=data;Title="圣巢指针  ·  空洞骑士 × 丝之歌   v1.2.0";Background=paper;
+        theme=data;Title="圣巢指针  ·  空洞骑士 × 丝之歌   v1.2.1";Background=paper;
         FontFamily=new FontFamily("Microsoft YaHei UI, Microsoft YaHei, Segoe UI");WindowStartupLocation=WindowStartupLocation.CenterScreen;
         TextOptions.SetTextFormattingMode(this,TextFormattingMode.Ideal);
         var area=SystemParameters.WorkArea;
@@ -95,7 +95,37 @@ class Studio:Window {
             if(pose==2)large.Source=pictures[2].Source;
         };
         IsVisibleChanged+=(s,e)=>timer.IsEnabled=IsVisible;
-        Closed+=(s,e)=>timer.Stop();
+        var monitor=new DispatcherTimer{Interval=TimeSpan.FromSeconds(2)};
+        monitor.Tick+=(s,e)=>CheckDesktopSize();
+        Loaded+=(s,e)=>{if(IsVisible){CheckDesktopSize();monitor.Start();}};
+        Closed+=(s,e)=>{monitor.Stop();timer.Stop();};
+    }
+    int previousWidth;
+    void CheckDesktopSize(){
+        try{
+            int size;
+            int active=settings.Current(out size);
+            if(active!=live||size!=liveSize){
+                live=active;
+                liveSize=size;
+                previousWidth=0;
+                UpdateStatus();
+            }
+            if(live<0)return;
+            int width=NativeCursor.ArrowWidth();
+            // Ignore transient cursor changes while another application has control.
+            if(width==previousWidth && settings.RepairSize(live,liveSize,width)){
+                previousWidth=0;
+                UpdateStatus();
+            }else previousWidth=width;
+        }catch(Exception ex){
+            if(!(ex is IOException || ex is UnauthorizedAccessException ||
+                ex is System.ComponentModel.Win32Exception || ex is System.Xml.XmlException ||
+                ex is InvalidDataException || ex is System.Security.SecurityException))throw;
+            previousWidth=0;
+            apply.IsEnabled=true;
+            status.Text="无法自动恢复大小，请重新应用指针";
+        }
     }
     void Header(){
         Pic(page,0,0,24,15,47);
@@ -190,7 +220,7 @@ class Studio:Window {
         live=settings.Current(out liveSize);
         UpdateCursors();
         UpdateStatus();
-        if(live==hero && (liveSize!=chosen||!settings.SizeMatches(chosen)))Change(hero);
+        if(live==hero)Change(hero);
     }
     void SetTrialCursor(){
         if(scene==null||trials[pose]==null)return;
