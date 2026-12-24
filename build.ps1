@@ -20,7 +20,12 @@ if($LASTEXITCODE){throw 'App compiler error'}
 if($LASTEXITCODE){throw 'Web compiler error'}
 .\build\Web.exe
 if($LASTEXITCODE){throw 'Web builder error'}
-$proc=Start-Process -FilePath 'release\圣巢指针.exe' -ArgumentList '--preview' -WindowStyle Hidden -Wait -PassThru
+$preview = New-Object System.Diagnostics.ProcessStartInfo
+$preview.FileName = (Resolve-Path 'release/圣巢指针.exe').Path
+$preview.Arguments = '--preview'
+$preview.UseShellExecute = $false
+$proc = [Diagnostics.Process]::Start($preview)
+$proc.WaitForExit()
 if($proc.ExitCode){throw (Get-Content build\error.txt -Raw)}
 Compress-Archive -LiteralPath 'release\圣巢指针.exe','release\悬停试用.html','release\使用说明.txt' -DestinationPath '圣巢指针-Windows.zip' -Force
 & .\installer.ps1

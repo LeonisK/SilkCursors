@@ -3,7 +3,7 @@ $ErrorActionPreference='Stop'
 Set-Location -LiteralPath $PSScriptRoot
 $work=Join-Path $PSScriptRoot ('build\msi-'+[Guid]::NewGuid().ToString('N').Substring(0,8))
 New-Item -ItemType Directory -Path $work | Out-Null
-$pkg='圣巢指针-1.1.1.msi'
+$pkg='圣巢指针-1.2.0.msi'
 Copy-Item -LiteralPath 'release\圣巢指针.exe' -Destination "$work\main.exe"
 Copy-Item -LiteralPath 'release\使用说明.txt' -Destination "$work\help.txt"
 Copy-Item -LiteralPath 'release\悬停试用.html' -Destination "$work\demo.html"

@@ -134,8 +134,18 @@ class Pack {
  public static void Main(string[] args){
    for(num=4;num<=6;num++){
    if(args.Length>1&&num==6)continue;
-   using(var z=new ZipArchive(File.Create("build/"+(num==4?"small":num==5?"medium":"pack")+".zip"),ZipArchiveMode.Create)){
-     for(int k=0;k<4;k++)using(var sheet=new Bitmap(Directory.GetFiles(args[0],atlas[k]+"*.jpg").Single())){
+   string path="build/"+(num==4?"small":num==5?"medium":"pack")+".zip";
+   // Only the original four sets have legacy JPG atlases. Retain newer packaged sets.
+   using(var original=new ZipArchive(File.OpenRead(path),ZipArchiveMode.Read))
+   using(var z=new ZipArchive(File.Create(path+".tmp"),ZipArchiveMode.Create)){
+     for(int k=atlas.Length;k<SetInfo.Id.Length;k++){
+       for(int i=0;i<SetInfo.Role.Length;i++){
+         string name=SetInfo.FileName(k,i);
+         using(var input=original.GetEntry(name).Open())
+         using(var output=z.CreateEntry(name).Open())input.CopyTo(output);
+       }
+     }
+     for(int k=0;k<atlas.Length;k++)using(var sheet=new Bitmap(Directory.GetFiles(args[0],atlas[k]+"*.jpg").Single())){
        for(int i=0;i<16;i++){
          List<byte[]> parts=new List<byte[]>();
          for(int f=0;f<(i==2?12:1);f++)using(var sprite=Sprite(sheet,k,i,f)){
@@ -148,6 +158,7 @@ class Pack {
        Console.WriteLine(num+" "+SetInfo.Id[k]);
      }
      }
+     File.Replace(path+".tmp",path,null);
    }
  }
 }

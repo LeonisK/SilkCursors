@@ -9,7 +9,7 @@ class Web {
  [STAThread] public static void Main(){
     var output=new StringBuilder();
     using(var data=new Theme()){
-      for(int k=0;k<4;k++){
+      for(int k=0;k<SetInfo.Id.Length;k++){
         output.Append("[");
         for(int i=0;i<16;i++){
           var bitmap=data.Art(k,i);

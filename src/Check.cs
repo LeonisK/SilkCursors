@@ -6,9 +6,9 @@ class Check {
   using(var theme=new Theme()){
     new Settings(Path.Combine(Environment.CurrentDirectory,"SilkTest-"+Guid.NewGuid().ToString("N"))).Test(theme);
     Console.WriteLine("Apply / switch / restore OK");
-    using(var b=new Bitmap(128*8,128*8))using(var g=Graphics.FromImage(b)){
+    using(var b=new Bitmap(128*8,128*4*((SetInfo.Id.Length+1)/2)))using(var g=Graphics.FromImage(b)){
       g.Clear(Color.FromArgb(56,60,68));
-      for(int k=0;k<4;k++)for(int i=0;i<16;i++){
+      for(int k=0;k<SetInfo.Id.Length;k++)for(int i=0;i<16;i++){
         int x=(k%2*4+i%4)*128,y=(k/2*4+i/4)*128;
         if((i%4+i/4)%2==0)g.FillRectangle(Brushes.FloralWhite,x,y,128,128);
         foreach(int n in SetInfo.Sizes){
@@ -22,7 +22,7 @@ class Check {
       }
       b.Save("build/check.png",System.Drawing.Imaging.ImageFormat.Png);
     }
-    Console.WriteLine("64 states x 6 sizes OK");
+    Console.WriteLine((SetInfo.Id.Length*16)+" states x 6 sizes OK");
   }
  }
 }

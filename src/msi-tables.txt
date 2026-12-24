@@ -1,9 +1,9 @@
 ﻿Property|Value
 s72|l0
 Property|Property
-ProductCode|{6F3B069A-A01A-47C7-BD55-497D519D946B}
+ProductCode|{918F086A-1E34-4457-B482-2600C0EC78C4}
 UpgradeCode|{F4A2352E-F721-4107-83AD-CA4B531CC8D2}
-ProductVersion|1.1.1
+ProductVersion|1.2.0
 ProductName|圣巢指针
 SecureCustomProperties|OLDERVERSION;NEWERVERSION
 Manufacturer|Silk Cursors
@@ -11,7 +11,7 @@ ProductLanguage|2052
 ARPNOMODIFY|1
 ARPPRODUCTICON|Silk.ico
 DefaultUIFont|Body
-ARPCOMMENTS|空洞骑士与丝之歌，四套桌面鼠标指针
+ARPCOMMENTS|空洞骑士与丝之歌，七套桌面鼠标指针
 
 Directory|Directory_Parent|DefaultDir
 s72|S72|l255
@@ -51,7 +51,7 @@ Core|Menu
 File|Component_|FileName|FileSize|Version|Language|Attributes|Sequence
 s72|s72|l255|i4|S72|S20|I2|i2
 File|File
-AppFile|Main|SILK.EXE~!圣巢指针.exe|@main.exe@|1.1.1.0||512|1
+AppFile|Main|SILK.EXE~!圣巢指针.exe|@main.exe@|1.2.0.0||512|1
 HelpFile|Help|HELP.TXT~!使用说明.txt|@help.txt@|||512|2
 DemoFile|Demo|DEMO.HTM~!悬停试用.html|@demo.html@|||512|3
 
@@ -77,8 +77,8 @@ RestoreOnRemove|18|AppFile|--restore-on-uninstall
 UpgradeCode|VersionMin|VersionMax|Language|Attributes|Remove|ActionProperty
 s38|S20|S20|S255|i4|S255|s72
 Upgrade|UpgradeCode|VersionMin|VersionMax|Language|Attributes
-{F4A2352E-F721-4107-83AD-CA4B531CC8D2}|1.0.0|1.1.1||256||OLDERVERSION
-{F4A2352E-F721-4107-83AD-CA4B531CC8D2}|1.1.1|||2||NEWERVERSION
+{F4A2352E-F721-4107-83AD-CA4B531CC8D2}|1.0.0|1.2.0||256||OLDERVERSION
+{F4A2352E-F721-4107-83AD-CA4B531CC8D2}|1.2.0|||2||NEWERVERSION
 
 Condition|Description
 s255|l255
@@ -102,7 +102,7 @@ DoneDlg|50|50|360|172|3|圣巢指针 安装向导|Finish|Finish|Finish
 Dialog_|Control|Type|X|Y|Width|Height|Attributes|Property|Text|Control_Next|Help
 s72|s50|s20|i2|i2|i2|i2|I4|S50|L0|S50|L50
 Control|Dialog_|Control
-BeginDlg|Title|Text|18|12|315|32|3||{\Headline}安装圣巢指针  1.1.1||
+BeginDlg|Title|Text|18|12|315|32|3||{\Headline}安装圣巢指针  1.2.0||
 BeginDlg|Tag|Text|19|48|321|19|3||{\Sub}小骑士   /   大黄蜂   /   蕾丝   /   谢尔玛||
 BeginDlg|Desc|Text|19|77|321|40|3||仅为当前用户安装。新版支持小、中、大三档即时缩放。安装前请关闭旧版窗口，已有的指针备份会保留。||
 BeginDlg|Loc|Text|19|121|321|43|3||安装位置   [APPDIR]||

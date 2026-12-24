@@ -76,7 +76,7 @@ sealed class Theme : IDisposable {
         catch(UnauthorizedAccessException){cache=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,id);Directory.CreateDirectory(cache);}
         try{
         using(var s=Pack())using(var zip=new ZipArchive(s,ZipArchiveMode.Read)){
-            for(int k=0;k<4;k++){
+            for(int k=0;k<SetInfo.Id.Length;k++){
                 Directory.CreateDirectory(Path.Combine(cache,SetInfo.Id[k]));
                 for(int i=0;i<16;i++){
                     string key=SetInfo.FileName(k,i);
@@ -118,7 +118,7 @@ sealed class Theme : IDisposable {
         foreach(var c in cursors.Values)c.Dispose();
         try{
             if(!Directory.Exists(cache)||(File.GetAttributes(cache)&FileAttributes.ReparsePoint)!=0)return;
-            for(int k=0;k<4;k++){
+            for(int k=0;k<SetInfo.Id.Length;k++){
                 var d=Path.Combine(cache,SetInfo.Id[k]);
                 if(!Directory.Exists(d)||(File.GetAttributes(d)&FileAttributes.ReparsePoint)!=0)continue;
                 for(int i=0;i<16;i++)File.Delete(PathOf(k,i));
@@ -167,7 +167,7 @@ class Settings {
         int n=DevicePixels(z);
         for(int i=0;i<16;i++){
             var file=Field(to,roles[i]).Value;
-            if(!Enumerable.Range(0,4).Any(k=>string.Equals(file,Target(k,i,z),StringComparison.OrdinalIgnoreCase)))continue;
+            if(!Enumerable.Range(0,SetInfo.Id.Length).Any(k=>string.Equals(file,Target(k,i,z),StringComparison.OrdinalIgnoreCase)))continue;
             using(var h=new NativeCursor(file,n))h.Install(i);
         }
     }
@@ -249,7 +249,7 @@ class Settings {
         size=48;
         using(var key=Registry.CurrentUser.OpenSubKey(reg)){
             if(key==null)return -1;
-            foreach(int z in scales)for(int k=0;k<4;k++){
+            foreach(int z in scales)for(int k=0;k<SetInfo.Id.Length;k++){
                 if(!SetInfo.Role.Select((name,i)=>string.Equals(key.GetValue(name) as string,Target(k,i,z),StringComparison.OrdinalIgnoreCase)).All(v=>v))continue;
                 size=z;return k;
             }
@@ -274,7 +274,7 @@ class Settings {
     XElement Merge(XElement current,XElement backup){
         var result=new XElement(current);
         bool active=roles.Any(r=>Owned(Field(current,r).Value));
-        bool ownName=Enumerable.Range(0,4).Any(k=>Field(current,"").Value==Title(k));
+        bool ownName=Enumerable.Range(0,SetInfo.Id.Length).Any(k=>Field(current,"").Value==Title(k));
         foreach(string name in keys){
             var cur=Field(current,name);
             bool replace=roles.Contains(name)?Owned(cur.Value):(active&&ownName);
@@ -285,7 +285,7 @@ class Settings {
         return result;
     }
     void Prepare(Theme theme,int k,int size){
-        if(k<0||k>=4||!(new[]{32,48,64}).Contains(size))throw new ArgumentOutOfRangeException();
+        if(k<0||k>=SetInfo.Id.Length||!(new[]{32,48,64}).Contains(size))throw new ArgumentOutOfRangeException();
         foreach(string d in new[]{root,Top(size),Path.GetDirectoryName(Target(k,0,size))}){
             Directory.CreateDirectory(d);Plain(d);
         }
@@ -367,7 +367,7 @@ class Settings {
             if(Directory.Exists(top)){
                 Plain(top);
                 using(var zip=new ZipArchive(Theme.Pack(z),ZipArchiveMode.Read)){
-                    for(int k=0;k<4;k++){
+                    for(int k=0;k<SetInfo.Id.Length;k++){
                         var folder=Path.GetDirectoryName(Target(k,0,z));
                         if(!Directory.Exists(folder))continue;
                         Plain(folder);
@@ -398,7 +398,7 @@ class Settings {
                 key.SetValue("","原始方案");key.SetValue("CursorBaseSize",32);key.SetValue("Help","");
                 snapshot=Read(key);
             }
-            foreach(int z in scales)for(int k=0;k<4;k++){
+            foreach(int z in scales)for(int k=0;k<SetInfo.Id.Length;k++){
                 Change(t,k,z);
                 int n;if(Current(out n)!=k||n!=z||!SizeMatches(z))throw new Exception("Test failed");
                 using(var key=Registry.CurrentUser.OpenSubKey(reg))

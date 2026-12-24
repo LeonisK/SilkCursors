@@ -17,21 +17,21 @@ using Brush=System.Windows.Media.Brush;
 [assembly:System.Reflection.AssemblyTitle("圣巢指针")]
 [assembly:System.Reflection.AssemblyDescription("空洞骑士 × 丝之歌 · 桌面鼠标指针")]
 [assembly:System.Reflection.AssemblyProduct("圣巢指针")]
-[assembly:System.Reflection.AssemblyVersion("1.1.1.0")]
-[assembly:System.Reflection.AssemblyFileVersion("1.1.1.0")]
+[assembly:System.Reflection.AssemblyVersion("1.2.0.0")]
+[assembly:System.Reflection.AssemblyFileVersion("1.2.0.0")]
 
 class Studio:Window {
     readonly Theme theme;
     readonly Settings settings=new Settings();
     readonly Canvas page=new Canvas{Width=996,Height=736};
     readonly Brush paper=B("#F9F7F2"),ink=B("#242731"),muted=B("#6E6D70"),line=B("#E4E1DB"),white=Brushes.White;
-    readonly Brush[] tints={B("#DFE8F3"),B("#F8DEDB"),B("#F6E9C7"),B("#F1E1D2")};
-    readonly Brush[] accents={B("#3B5377"),B("#A9313C"),B("#79551C"),B("#814724")};
+    readonly Brush[] tints={B("#DFE8F3"),B("#F8DEDB"),B("#F6E9C7"),B("#F1E1D2"),B("#DFEDEE"),B("#F7DDE3"),B("#FFE9CE")};
+    readonly Brush[] accents={B("#3B5377"),B("#A9313C"),B("#79551C"),B("#814724"),B("#255461"),B("#922640"),B("#924817")};
     int hero,pose,chosen=48,live=-1,liveSize,frame;
     double dpi=1;
-    readonly Border[] tabs=new Border[4],tiles=new Border[16],sizes=new Border[3];
+    readonly Border[] tabs=new Border[SetInfo.Id.Length],tiles=new Border[16],sizes=new Border[3];
     readonly Image[] pictures=new Image[16];
-    readonly TextBlock[] titles=new TextBlock[4],subtitles=new TextBlock[4],sizeTexts=new TextBlock[3];
+    readonly TextBlock[] titles=new TextBlock[SetInfo.Id.Length],subtitles=new TextBlock[SetInfo.Id.Length],sizeTexts=new TextBlock[3];
     readonly int[] options={32,48,64};
     readonly DispatcherTimer timer=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(83)};
     Button restore,apply;
@@ -76,7 +76,7 @@ class Studio:Window {
         return b;
     }
     public Studio(Theme data){
-        theme=data;Title="圣巢指针  ·  空洞骑士 × 丝之歌   v1.1.1";Background=paper;
+        theme=data;Title="圣巢指针  ·  空洞骑士 × 丝之歌   v1.2.0";Background=paper;
         FontFamily=new FontFamily("Microsoft YaHei UI, Microsoft YaHei, Segoe UI");WindowStartupLocation=WindowStartupLocation.CenterScreen;
         TextOptions.SetTextFormattingMode(this,TextFormattingMode.Ideal);
         var area=SystemParameters.WorkArea;
@@ -105,13 +105,13 @@ class Studio:Window {
         restore=ActionButton("恢复原指针",846,22,120,36,white,ink,()=>Change(-1));
     }
     void Characters(){
-        for(int k=0;k<4;k++){
-            int j=k,x=30+237*k;
-            tabs[k]=Round(page,x,82,225,83,white,line,16);
-            Pic(page,k,11,x+13,89,68);
-            titles[k]=Text(page,SetInfo.Name[k],x+92,99,117,30,19,ink,true);
-            subtitles[k]=Text(page,SetInfo.Id[k].ToUpperInvariant(),x+93,129,116,22,11,muted,true);
-            var b=Hit(page,SetInfo.Name[k],x,82,225,83,()=>SelectHero(j),tabs[k]);
+        for(int k=0;k<SetInfo.Id.Length;k++){
+            int j=k,x=30+135*k;
+            tabs[k]=Round(page,x,82,126,83,white,line,16);
+            Pic(page,k,11,x+4,98,48);
+            titles[k]=Text(page,SetInfo.Name[k],x+52,99,73,30,16,ink,true);
+            subtitles[k]=Text(page,SetInfo.Id[k].ToUpperInvariant(),x+53,128,72,22,10,muted,true);
+            var b=Hit(page,SetInfo.Name[k],x,82,126,83,()=>SelectHero(j),tabs[k]);
             b.MouseEnter+=(s,e)=>tabs[j].BorderBrush=accents[j];
             b.MouseLeave+=(s,e)=>tabs[j].BorderBrush=hero==j?accents[j]:line;
         }
@@ -174,7 +174,7 @@ class Studio:Window {
     }
     void SelectHero(int k){
         hero=k;
-        for(int i=0;i<4;i++){
+        for(int i=0;i<SetInfo.Id.Length;i++){
             tabs[i].BorderBrush=i==hero?accents[i]:line;
             tabs[i].BorderThickness=new Thickness(i==hero?2:1);
             tabs[i].Background=i==hero?tints[i]:white;
@@ -236,10 +236,10 @@ class Studio:Window {
         catch(Exception e){MessageBox.Show(this,e.Message,"未能更换指针",MessageBoxButton.OK,MessageBoxImage.Warning);}
     }
     void Export(){
-        var file=new SaveFileDialog{FileName="圣巢指针-四套原生指针.zip",Filter="ZIP 文件|*.zip"};
+        var file=new SaveFileDialog{FileName="圣巢指针-七套原生指针.zip",Filter="ZIP 文件|*.zip"};
         if(file.ShowDialog(this)==true)try{
             using(var data=Theme.Pack(chosen))using(var output=File.Create(file.FileName))data.CopyTo(output);
-            status.Text="已按所选大小导出四套指针，共 64 个文件";
+            status.Text="已按所选大小导出七套指针，共 112 个文件";
         }catch(Exception e){MessageBox.Show(this,e.Message,"导出失败");}
     }
     void Snapshot(string suffix=""){
@@ -262,10 +262,10 @@ class Studio:Window {
                     foreach(int z in view.options){
                         view.chosen=z;view.UpdateCursors();view.UpdateStatus();view.Snapshot("-"+z);
                     }
-                    for(int i=0;i<4;i++){
+                    for(int i=0;i<SetInfo.Id.Length;i++){
                         view.SelectHero(i);
                         for(int j=0;j<16;j++)view.trials[j].RaiseEvent(new MouseEventArgs(Mouse.PrimaryDevice,0){RoutedEvent=Mouse.MouseEnterEvent});
-                        if(view.pose!=15)throw new Exception("Hover failed");view.ShowPose(new[]{0,11,12,11}[i]);view.Snapshot();
+                        if(view.pose!=15)throw new Exception("Hover failed");view.ShowPose(new[]{0,11,12,11,0,9,2}[i]);view.Snapshot();
                     }
                 }else app.Run(view);
             }

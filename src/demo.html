@@ -9,7 +9,7 @@ button{cursor:pointer;justify-content:center;flex:1;padding:8px 0;font-weight:70
 .cell:hover,.cell:focus-within{border-color:var(--a);background:var(--t)}.cell img{width:62px;pointer-events:none}.wide{grid-column:span 2;min-height:134px}
 input{padding:10px 14px;width:88%;border-radius:9px;outline-color:var(--a);cursor:inherit}a{color:var(--a);text-underline-offset:4px}
 #drag{touch-action:none;overflow:hidden}[data-edge]{position:absolute;background:var(--a);opacity:.55;border-radius:6px;touch-action:none}[data-edge="9"]{right:4px;width:7px;height:45px}[data-edge="12"]{bottom:4px;height:7px;width:45px}#drag img{position:absolute;width:63px;left:9%;top:25%}footer{color:#77736e;text-align:center;margin-top:24px;font-size:13px}
-@media(min-width:691px){.cell:nth-last-child(-n+2){grid-column:span 2}}@media(max-width:690px){.deck,nav{display:grid;grid-template-columns:1fr 1fr}button img{width:42px;height:42px}header small{display:none}#sys{font-size:12px}h1{font-size:24px}.row{display:block}output{display:block}#drag img{left:2%;width:45px}}
+@media(min-width:691px){.cell:nth-last-child(-n+2){grid-column:span 2}}nav button{flex-direction:column;gap:2px}@media(max-width:690px){.deck,nav{display:grid;grid-template-columns:1fr 1fr}button img{width:42px;height:42px}header small{display:none}#sys{font-size:12px}h1{font-size:24px}.row{display:block}output{display:block}#drag img{left:2%;width:45px}}
 </style>
 <main><header><img alt=""><h1>圣巢指针</h1><small>空洞骑士 × 丝之歌</small><button id="sys" aria-pressed="false">跟随系统指针</button></header><nav></nav>
 <div class="row"><b>移入下方区域，试试不同姿势</b><output aria-live="polite"></output></div>
@@ -21,7 +21,7 @@ input{padding:10px 14px;width:88%;border-radius:9px;outline-color:var(--a);curso
 </div>
 <footer></footer></main>
 <script>
-const assets=[/*PACK*/],names=['小骑士','大黄蜂','蕾丝','谢尔玛'],colors=[['#dfe8f3','#3b5377'],['#f8dedb','#a9313c'],['#f6e9c7','#79551c'],['#f1e1d2','#814724']];
+const assets=[/*PACK*/],names=['小骑士','大黄蜂','蕾丝','谢尔玛','奎若','格林','失落近亲'],colors=[['#dfe8f3','#3b5377'],['#f8dedb','#a9313c'],['#f6e9c7','#79551c'],['#f1e1d2','#814724'],['#dfedee','#255461'],['#f7dde3','#922640'],['#ffe9ce','#924817']];
 const roles='常规选择 帮助选择 后台运行 忙碌等待 精确选择 文本输入 手写笔 不可用 移动 水平缩放 斜向缩放↗ 链接选择 垂直缩放 斜向缩放↘ 备用选择 位置选择'.split(' '),native='default help progress wait crosshair text default not-allowed move ew-resize nesw-resize pointer ns-resize nwse-resize default default'.split(' ');
 const find=s=>document.querySelector(s),deck=find('.deck'),sys=find('#sys'),drag=find('#drag'),info=find('output');
 let hero=0,system=false;
